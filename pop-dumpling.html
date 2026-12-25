@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pop Dumpling</title><style>*{box-sizing:border-box}body{margin:0;background:#f5e9d5;color:#211c19;font:16px system-ui}header,main{max-width:980px;margin:auto;padding:18px}header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}b.logo{font-size:26px;color:#b31c24;letter-spacing:-1px}button,a{cursor:pointer;font:inherit}button,.cta{border:0;border-radius:24px;background:#b31c24;color:white;padding:10px 16px;text-decoration:none}section.hero{background:#b31c24;color:#fff2dc;border-radius:24px;padding:38px 24px;position:relative;overflow:hidden}h1{font-size:clamp(42px,9vw,82px);line-height:.95;margin:16px 0;letter-spacing:-3px}small{letter-spacing:2px}section.hero a{display:inline-block;background:#fff2dc;color:#a51b22;margin-top:12px}.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.dish{background:#fff8ec;border:1px solid #d8bda3;border-radius:18px;padding:15px;display:flex;flex-direction:column;gap:8px}.art{font-size:48px;background:#f2d6ba;border-radius:12px;text-align:center;padding:15px}.dish strong{font-size:18px}.dish button{margin-top:auto}dialog{border:0;border-radius:20px;background:#fff8ec;width:min(92%,440px);max-height:85vh;overflow:auto}dialog::backdrop{background:#0008}input,select{width:100%;padding:10px;margin:5px 0;border:1px solid #b99b87;border-radius:8px;font:inherit} .line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}.line button{padding:4px 10px}footer{padding:30px 0;color:#8b3434}h2{font-size:30px;margin-bottom:8px}</style><header><b class="logo">POP DUMPLING</b><button id="lang">العربية</button><button id="cart">Bag (0)</button></header><main><section class="hero"><small>CAIRO · NEW CAIRO</small><h1>Asian Food,<br>Great Mood.</h1><p>Handmade dumplings & Asian favourites 🥟</p><a class="cta" href="#menu">Explore menu ↓</a></section><h2 id="menu">The menu</h2><p id="hint">Freshly made · Prices in EGP</p><div class="menu" id="items"></div><footer>Pop Dumpling · New Cairo · Delivery only<br><strong id="hours">Open daily from 5:00 PM</strong><br><a href="https://wa.me/201558706454" target="_blank" rel="noopener">WhatsApp: 01558706454</a></footer></main><dialog id="bag"><div class="line"><h2 id="bagtitle">Your bag</h2><button onclick="bag.close()">×</button></div><div id="lines"></div><h3 id="total"></h3><input id="name" placeholder="Name"><input id="phone" placeholder="Phone"><input id="address" placeholder="Delivery address"><select id="pay"><option>Cash</option><option>InstaPay</option></select><p id="note">Delivery fee confirmed by address.</p><button id="send">Send order on WhatsApp</button><p id="msg"></p></dialog><script>
+const data=[
+ ['Chicken dumplings · 10 pcs','دامبلينج فراخ ١٠ قطع',180,'🥟'],
+ ['Chicken dumplings · 20 pcs','دامبلينج فراخ ٢٠ قطعة',325,'🥟'],
+ ['Beef dumplings · 10 pcs','دامبلينج لحمة ١٠ قطع',180,'🥟'],
+ ['Beef dumplings · 20 pcs','دامبلينج لحمة ٢٠ قطعة',325,'🥟'],
+ ['Chicken noodles','نودلز فراخ',200,'🍜'],
+ ['Beef noodles','نودلز لحمة',220,'🍜'],
+ ['Veg noodles','نودلز خضار',100,'🍜'],
+ ['Beef spring rolls · 5 pcs','سبرنج رولز لحمة ٥ قطع',100,'🥢'],
+ ['Tteokbokki','توكبوكي',220,'🌶️'],
+ ['Signature Sauce','صوص سيجنتشر',25,'🥣'],
+ ['Chili Sauce','صوص تشيلي',25,'🌶️'],
+ ['Pop Hero','بوب هيرو',450,'🥟'],
+ ['Pop Friends','بوب فريندز',650,'🍜']
+];
+let ar=false,qty=data.map(()=>0);const $=id=>document.getElementById(id);
+function name(i){return data[i][ar?1:0]}
+function render(){
+ document.documentElement.lang=ar?'ar':'en';document.documentElement.dir=ar?'rtl':'ltr';
+ $('lang').textContent=ar?'English':'العربية';$('cart').textContent=(ar?'السلة':'Bag')+' ('+qty.reduce((a,b)=>a+b,0)+')';
+ $('menu').textContent=ar?'المنيو':'The menu';$('hint').textContent=ar?'طازج · الأسعار بالجنيه المصري':'Freshly made · Prices in EGP';
+ $('items').innerHTML=data.map((d,i)=>`<article class="dish"><div class="art">${d[3]}</div><strong>${name(i)}</strong><span>${d[2]} EGP</span><button onclick="change(${i},1)">${ar?'أضف للسلة':'+ Add'}</button></article>`).join('');
+ $('bagtitle').textContent=ar?'سلتك':'Your bag';$('lines').innerHTML=data.map((d,i)=>qty[i]?`<div class="line"><span>${name(i)} × ${qty[i]}</span><button onclick="change(${i},-1)">−</button></div>`:'').join('');
+ $('total').textContent=(ar?'الإجمالي: ':'Subtotal: ')+sum()+' EGP';$('send').textContent=ar?'إرسال الطلب على واتساب':'Send order on WhatsApp';
+ $('note').textContent=ar?'التوصيل يتحدد حسب العنوان.':'Delivery fee confirmed by address.';
+ $('hours').textContent=ar?'مواعيد العمل: يوميًا من الساعة ٥ مساءً':'Working hours: Daily from 5:00 PM';
+ ['name','phone','address'].forEach((x,i)=>$(x).placeholder=(ar?['الاسم','التليفون','العنوان']:['Name','Phone','Delivery address'])[i]);
+}
+function sum(){return qty.reduce((a,b,i)=>a+b*data[i][2],0)}
+function change(i,n){qty[i]=Math.max(0,qty[i]+n);render()}
+$('lang').onclick=()=>{ar=!ar;render()};$('cart').onclick=()=>$('bag').showModal();
+$('send').onclick=()=>{
+ if(!sum()||!$('name').value||!$('phone').value||!$('address').value){$('msg').textContent=ar?'املأ البيانات والسلة أولاً':'Fill in your details and bag first.';return}
+ let msg='Pop Dumpling order\n'+data.map((d,i)=>qty[i]?name(i)+' x '+qty[i]:'').filter(Boolean).join('\n')+'\nSubtotal: '+sum()+' EGP\n'+$('name').value+'\n'+$('phone').value+'\n'+$('address').value+'\n'+$('pay').value+'\nPlease confirm delivery fee.';
+ window.open('https://wa.me/201558706454?text='+encodeURIComponent(msg),'_blank');
+};render();
+</script></html>
