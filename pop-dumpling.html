@@ -35,4 +35,9 @@ $('send').onclick=()=>{
  let msg='Pop Dumpling order\n'+data.map((d,i)=>qty[i]?name(i)+' x '+qty[i]:'').filter(Boolean).join('\n')+'\nSubtotal: '+sum()+' EGP\n'+$('name').value+'\n'+$('phone').value+'\n'+$('address').value+'\n'+$('pay').value+'\nPlease confirm delivery fee.';
  window.open('https://wa.me/201558706454?text='+encodeURIComponent(msg),'_blank');
 };render();
-</script></html>
+</script>
+<script>
+  window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/speed-insights/script.js"></script>
+</html>
